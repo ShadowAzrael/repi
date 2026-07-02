@@ -1,10 +1,8 @@
 "use client"
 
 import { Step } from "@/lib/sse"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Spinner } from "@/components/ui/spinner"
-import { Terminal, Brain, Search, ChevronDown, ChevronRight, Sparkles, Lightbulb, Flag, Check } from "lucide-react"
+import { Terminal, Brain, Search, ChevronDown, ChevronRight, Sparkles, Flag, Check } from "lucide-react"
 import { useState } from "react"
 import ReactMarkdown from "react-markdown"
 

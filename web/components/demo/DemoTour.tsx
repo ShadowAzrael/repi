@@ -28,6 +28,7 @@ interface DemoTourProps {
   onStartInvestigation: () => string | null
   investigationStarted: boolean
   investigationDone: boolean
+  onDismiss?: () => void
 }
 
 const SPRING = { type: "spring" as const, stiffness: 280, damping: 26 }
@@ -37,6 +38,7 @@ export function DemoTour({
   onStartInvestigation,
   investigationStarted,
   investigationDone,
+  onDismiss,
 }: DemoTourProps) {
   const router = useRouter()
   const params = useSearchParams()
@@ -60,9 +62,15 @@ export function DemoTour({
   const onBack = useCallback(() => {
     if (stepIdx > 0) setStep(stepIdx - 1)
   }, [stepIdx, setStep])
-  const onSkip = useCallback(() => router.replace("/", { scroll: false }), [router])
+  const onSkip = useCallback(() => {
+    onDismiss?.()
+    router.replace("/", { scroll: false })
+  }, [router, onDismiss])
   const onRestart = useCallback(() => setStep(0), [setStep])
-  const onFreePlay = useCallback(() => router.replace("/", { scroll: false }), [router])
+  const onFreePlay = useCallback(() => {
+    onDismiss?.()
+    router.replace("/", { scroll: false })
+  }, [router, onDismiss])
 
   // Once the investigation is running we dock the card to a corner so the user
   // watches the live ReAct stream in the dashboard underneath. When the SSE

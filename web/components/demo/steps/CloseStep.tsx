@@ -30,7 +30,7 @@ export function CloseStep({ onRestart, onFreePlay }: CloseStepProps) {
       <div>
         <h2 className="text-xl font-bold tracking-tight">Built by Varun Singh</h2>
         <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-          repi is a reference implementation of an autonomous log-investigation agent — built to
+          repi is a reference implementation of an autonomous log-investigation agent built to
           show that production AI means known cost, known latency, and a full audit trail of
           every thought, tool call, and observation.
         </p>

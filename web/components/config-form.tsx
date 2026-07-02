@@ -5,26 +5,21 @@ import { api } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
 import { Save, Eye, EyeOff } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
+import { isDemoMode } from "@/lib/public-mode"
 
 export function ConfigForm() {
   const [config, setConfig] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [showKey, setShowKey] = useState(false)
-  const [isDemo, setIsDemo] = useState(false)
+  const isDemo = isDemoMode()
 
   useEffect(() => {
-    const demo = typeof window !== "undefined" && (
-      localStorage.getItem("repi.demoMode") === "1" ||
-      new URLSearchParams(window.location.search).get("demo") === "1" ||
-      process.env.NEXT_PUBLIC_DEMO_MODE === "true"
-    )
-    setIsDemo(!!demo)
     loadConfig()
   }, [])
 

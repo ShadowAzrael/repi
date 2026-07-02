@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
 import { Badge } from "@/components/ui/badge"
 import { ChevronDown, ChevronRight, Clock } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -14,10 +15,8 @@ function formatTs(iso: string): string {
   return iso.includes("T") ? iso.split("T")[1].slice(0, 8) : iso
 }
 
-function formatRange(first: string, last: string): string {
-  if (first === last) return formatTs(first)
-  return `${formatTs(first)}–${formatTs(last)}`
-}
+const CAP = 5
+const EASE = [0.4, 0, 0.2, 1] as const
 
 // Optional controlled `open` so a parent (e.g. a quick-action button on the
 // assistant turn) can force the panel open. Falls back to uncontrolled
@@ -37,11 +36,50 @@ export function Timeline({
     if (onOpenChange) onOpenChange(v)
     else setOpenUncontrolled(v)
   }
+  // Only the first few are shown by default; the rest expand on demand.
+  const [showAll, setShowAll] = useState(false)
 
   if (!entries || entries.length === 0) return null
 
+  const remaining = entries.length - CAP
+
+  const renderEntry = (e: TimelineEntry, i: number) => (
+    <div key={i} className="flex items-start gap-3">
+      <div className="font-mono text-[11px] text-muted-foreground pt-0.5 w-20 shrink-0 tabular-nums">
+        <div title={e.first_ts}>{formatTs(e.first_ts)}</div>
+        {e.last_ts !== e.first_ts && (
+          <div className="text-muted-foreground/70" title={e.last_ts}>
+            →{formatTs(e.last_ts)}
+          </div>
+        )}
+      </div>
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {e.service && (
+            <Badge variant="outline" className="text-[11px] px-1.5 py-0">
+              {e.service}
+            </Badge>
+          )}
+          {e.level && (
+            <Badge variant="outline" className={cn("text-[11px] px-1.5 py-0", levelTone(e.level))}>
+              {normalizeLevel(e.level)}
+            </Badge>
+          )}
+          {e.repeat_count > 1 && (
+            <Badge variant="secondary" className="text-[11px] px-1.5 py-0 font-mono">
+              ×{e.repeat_count}
+            </Badge>
+          )}
+        </div>
+        <code className="block text-[13px] text-foreground/90 break-all leading-snug" title={e.signature}>
+          {e.signature}
+        </code>
+      </div>
+    </div>
+  )
+
   return (
-    <div className="rounded-lg border border-border/60 bg-muted/30 text-xs">
+    <div className="rounded-lg border border-border/60 bg-muted/30 text-sm">
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -54,50 +92,45 @@ export function Timeline({
           chronological view of retrieved events
         </span>
       </button>
-      {open && (
-        <div className="px-3 py-2 space-y-2">
-          {entries.map((e, i) => (
-            <div key={i} className="flex items-start gap-3">
-              <div className="font-mono text-[10px] text-muted-foreground pt-0.5 w-20 shrink-0 tabular-nums">
-                <div title={e.first_ts}>{formatTs(e.first_ts)}</div>
-                {e.last_ts !== e.first_ts && (
-                  <div className="text-muted-foreground/70" title={e.last_ts}>
-                    →{formatTs(e.last_ts)}
-                  </div>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="body"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: EASE }}
+            className="overflow-hidden"
+          >
+            <div className="px-3 py-2.5 space-y-2.5">
+              {entries.slice(0, CAP).map(renderEntry)}
+              <AnimatePresence initial={false}>
+                {showAll && remaining > 0 && (
+                  <motion.div
+                    key="more"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.22, ease: EASE }}
+                    className="overflow-hidden space-y-2.5"
+                  >
+                    {entries.slice(CAP).map((e, i) => renderEntry(e, i + CAP))}
+                  </motion.div>
                 )}
-              </div>
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {e.service && (
-                    <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                      {e.service}
-                    </Badge>
-                  )}
-                  {e.level && (
-                    <Badge
-                      variant="outline"
-                      className={cn("text-[10px] px-1.5 py-0", levelTone(e.level))}
-                    >
-                      {normalizeLevel(e.level)}
-                    </Badge>
-                  )}
-                  {e.repeat_count > 1 && (
-                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-mono">
-                      ×{e.repeat_count}
-                    </Badge>
-                  )}
-                </div>
-                <code
-                  className="block text-foreground/90 break-all leading-snug"
-                  title={e.signature}
+              </AnimatePresence>
+              {remaining > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAll((v) => !v)}
+                  className="text-xs font-medium text-primary hover:underline pl-[5.75rem]"
                 >
-                  {e.signature}
-                </code>
-              </div>
+                  {showAll ? "Show less" : `Show ${remaining} more`}
+                </button>
+              )}
             </div>
-          ))}
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

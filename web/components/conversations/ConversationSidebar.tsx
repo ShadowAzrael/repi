@@ -48,7 +48,7 @@ export function ConversationSidebar({ activeId, onSelect, refreshKey, activeInve
           <div className="px-4 py-3 text-xs text-muted-foreground">Loading…</div>
         )}
         {error && (
-          <div className="px-4 py-3 text-xs text-destructive">Couldn't load: {error}</div>
+          <div className="px-4 py-3 text-xs text-destructive">Couldn&apos;t load: {error}</div>
         )}
         {!loading && !error && items.length === 0 && (
           <div className="px-4 py-3 text-sm text-muted-foreground">

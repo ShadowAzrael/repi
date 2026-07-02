@@ -1,10 +1,10 @@
 "use client"
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { useSearchParams } from "next/navigation"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { API_BASE, api } from "@/lib/api"
+import { isDemoMode } from "@/lib/public-mode"
 import { ChatInput } from "@/components/chat/ChatInput"
-import { ChatMessageView, ChatMessageProps } from "@/components/chat/ChatMessage"
+import { ChatMessageView } from "@/components/chat/ChatMessage"
 import { ConversationSidebar } from "@/components/conversations/ConversationSidebar"
 import { InvestigationStepCard } from "@/components/investigation-step"
 import { ProjectPicker } from "@/components/projects/ProjectPicker"
@@ -61,19 +61,13 @@ function buildChatHistory(turns: Turn[]): { role: "user" | "assistant"; content:
   return flat.slice(-CHAT_HISTORY_TURNS)
 }
 
-export default function HomePageWrapper() {
-  // useSearchParams() requires a Suspense boundary in Next 15 prod builds.
-  return (
-    <Suspense fallback={null}>
-      <HomePage />
-    </Suspense>
-  )
-}
-
-function HomePage() {
-  const searchParams = useSearchParams()
-  const demoMode = searchParams.get("demo") === "1"
+export default function HomePage() {
+  const demoMode = isDemoMode()
   const [demoInvestigationId, setDemoInvestigationId] = useState<string | null>(null)
+  const [demoComplete, setDemoComplete] = useState(() => {
+    if (typeof window === "undefined") return false
+    return sessionStorage.getItem("repi.demoComplete") === "1"
+  })
   const demoStartedRef = useRef(false)
 
   const [conversationId, setConversationId] = useState<string | null>(null)
@@ -81,6 +75,7 @@ function HomePage() {
   // null → show the picker (which auto-selects when only one project exists).
   const [project, setProject] = useState<{ id: string; name: string } | null>(null)
   const [deepResearch, setDeepResearch] = useState(false)
+  const [suggestions, setSuggestions] = useState<SuggestedAction[]>([])
   const [turns, setTurns] = useState<Turn[]>([])
   const [busy, setBusy] = useState(false)
   const [sidebarRefresh, setSidebarRefresh] = useState(0)
@@ -103,11 +98,6 @@ function HomePage() {
   // Demo mode: auto-select (or create) the "Demo" project so the picker is
   // skipped and the dashboard mounts immediately under the tour overlay.
   useEffect(() => {
-    if (demoMode) {
-      try {
-        localStorage.setItem("repi.demoMode", "1")
-      } catch {}
-    }
     if (!demoMode || project) return
     let cancelled = false
     ;(async () => {
@@ -126,6 +116,20 @@ function HomePage() {
     })()
     return () => { cancelled = true }
   }, [demoMode, project])
+
+  // Project-scoped suggested actions for the chat bar. Fetched at page level
+  // (not just on the empty overview) so they stay available inside the chat
+  // input even after a conversation has messages or was loaded from history.
+  useEffect(() => {
+    if (!project) return
+    let cancelled = false
+    api.projects.overview(project.id)
+      .then((d: { suggested_actions?: SuggestedAction[] }) => {
+        if (!cancelled) setSuggestions(d.suggested_actions ?? [])
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [project])
 
   // Restore the sticky toggle from localStorage on mount.
   useEffect(() => {
@@ -420,18 +424,6 @@ function HomePage() {
     }
   }
 
-  // Suggested-action chips from the overview: investigate → Deep Research
-  // path; chat → normal /chat turn. Both flow through handleSend so the
-  // conversation/threading behaviour is identical to typing the query.
-  function handleSuggestedAction(action: SuggestedAction) {
-    if (action.kind === "investigate") {
-      setDeepResearch(true)
-      handleSend(action.query, true)
-    } else {
-      handleSend(action.query, false)
-    }
-  }
-
   // New chat, no project yet → step 1 of the flow: pick (or create) a project.
   // Demo mode skips this: the auto-select effect above is resolving the
   // Demo project; render an empty shell with the overlay on top so the user
@@ -449,12 +441,13 @@ function HomePage() {
             <ProjectPicker onSelect={(p) => setProject({ id: p.id, name: p.name })} />
           )}
         </main>
-        {demoMode && (
+        {demoMode && !demoComplete && (
           <DemoTour
             projectId=""
             onStartInvestigation={startDemoInvestigation}
             investigationStarted={!!demoInvestigationId}
             investigationDone={demoInvestigationDone}
+            onDismiss={() => { setDemoComplete(true); sessionStorage.setItem("repi.demoComplete", "1") }}
           />
         )}
       </div>
@@ -463,12 +456,13 @@ function HomePage() {
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] overflow-hidden flex-col md:flex-row">
-      {demoMode && project && (
+      {demoMode && project && !demoComplete && (
         <DemoTour
           projectId={project.id}
           onStartInvestigation={startDemoInvestigation}
           investigationStarted={!!demoInvestigationId}
           investigationDone={demoInvestigationDone}
+          onDismiss={() => { setDemoComplete(true); sessionStorage.setItem("repi.demoComplete", "1") }}
         />
       )}
       <ConversationSidebar
@@ -487,7 +481,6 @@ function HomePage() {
               <ProjectOverview
                 projectId={project.id}
                 projectName={project.name}
-                onAction={handleSuggestedAction}
               />
             ) : null
           ) : (
@@ -508,7 +501,6 @@ function HomePage() {
                     projectId={project.id}
                     projectName={project.name}
                     window={t.window}
-                    onAction={handleSuggestedAction}
                   />
                 ) : null
               ) : (
@@ -549,6 +541,7 @@ function HomePage() {
           onDeepResearchChange={setDeepResearch}
           onSend={handleSend}
           onCommand={handleCommand}
+          suggestions={suggestions}
           busy={busy}
         />
       </main>

@@ -9,21 +9,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner"
 import { Plus, Trash2 } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
+import { isDemoMode } from "@/lib/public-mode"
 
 export function WatcherForm() {
   const [watchers, setWatchers] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [adding, setAdding] = useState(false)
   const [newWatcher, setNewWatcher] = useState({ service_name: "", watch_path: "", env: "production" })
-  const [isDemo, setIsDemo] = useState(false)
+  const isDemo = isDemoMode()
 
   useEffect(() => {
-    const demo = typeof window !== "undefined" && (
-      localStorage.getItem("repi.demoMode") === "1" ||
-      new URLSearchParams(window.location.search).get("demo") === "1" ||
-      process.env.NEXT_PUBLIC_DEMO_MODE === "true"
-    )
-    setIsDemo(!!demo)
     loadWatchers()
   }, [])
 
@@ -31,7 +26,7 @@ export function WatcherForm() {
     try {
       const data = await api.watchers.list()
       setWatchers(data)
-    } catch (err: any) {
+    } catch {
       toast.error("Failed to load watchers")
     } finally {
       setLoading(false)
@@ -62,7 +57,7 @@ export function WatcherForm() {
     try {
       await api.watchers.update(watcher.id, { enabled: !watcher.enabled })
       loadWatchers()
-    } catch (err: any) {
+    } catch {
       toast.error("Failed to update watcher")
     }
   }
@@ -73,7 +68,7 @@ export function WatcherForm() {
       await api.watchers.delete(id)
       loadWatchers()
       toast.success("Watcher deleted")
-    } catch (err: any) {
+    } catch {
       toast.error("Failed to delete watcher")
     }
   }

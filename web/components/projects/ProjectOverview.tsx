@@ -1,15 +1,18 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
 import { api } from "@/lib/api"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { EventClusters, type Cluster } from "@/components/chat/EventClusters"
 import { cn } from "@/lib/utils"
 import { levelTone, normalizeLevel } from "@/lib/log-levels"
-import { Activity, Microscope, MessageSquare, Server } from "lucide-react"
+import { Activity, Server } from "lucide-react"
 import { toast } from "sonner"
+
+const EVENT_CAP = 5
+const EASE = [0.4, 0, 0.2, 1] as const
 
 export type OverviewEvent = {
   kind: string
@@ -51,7 +54,6 @@ interface ProjectOverviewProps {
   projectId: string
   projectName: string
   window?: string
-  onAction: (action: SuggestedAction) => void
 }
 
 /**
@@ -60,9 +62,10 @@ interface ProjectOverviewProps {
  * services, and suggested next actions. Fetched live on mount; not persisted
  * as a chat message.
  */
-export function ProjectOverview({ projectId, projectName, window, onAction }: ProjectOverviewProps) {
+export function ProjectOverview({ projectId, projectName, window }: ProjectOverviewProps) {
   const [overview, setOverview] = useState<Overview | null>(null)
   const [failed, setFailed] = useState(false)
+  const [showAllEvents, setShowAllEvents] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -90,6 +93,27 @@ export function ProjectOverview({ projectId, projectName, window, onAction }: Pr
   const hasData = overview.events.length > 0 || overview.clusters.length > 0
   // Show the date alongside times when the window isn't "today".
   const spansDays = shortDate(overview.time_from) !== shortDate(overview.time_to)
+  const moreEvents = overview.events.length - EVENT_CAP
+
+  const renderEvent = (e: OverviewEvent, i: number) => (
+    <div key={i} className="flex items-start gap-3">
+      <div className="font-mono text-[10px] text-muted-foreground pt-0.5 w-20 shrink-0 tabular-nums" title={e.ts}>
+        <div>{shortTs(e.ts)}</div>
+        {spansDays && <div className="text-muted-foreground/70">{shortDate(e.ts)}</div>}
+      </div>
+      <div className="min-w-0 flex-1 flex items-start gap-1.5 flex-wrap">
+        <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0", levelTone(e.level))}>
+          {normalizeLevel(e.level)}
+        </Badge>
+        {e.service && (
+          <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+            {e.service}
+          </Badge>
+        )}
+        <span className="text-foreground/90 break-all leading-snug">{e.title}</span>
+      </div>
+    </div>
+  )
 
   return (
     <div className="max-w-3xl mx-auto px-4 space-y-3">
@@ -120,25 +144,30 @@ export function ProjectOverview({ projectId, projectName, window, onAction }: Pr
                 </span>
               </div>
               <div className="px-3 py-2 space-y-1.5">
-                {overview.events.map((e, i) => (
-                  <div key={i} className="flex items-start gap-3">
-                    <div className="font-mono text-[10px] text-muted-foreground pt-0.5 w-20 shrink-0 tabular-nums" title={e.ts}>
-                      <div>{shortTs(e.ts)}</div>
-                      {spansDays && <div className="text-muted-foreground/70">{shortDate(e.ts)}</div>}
-                    </div>
-                    <div className="min-w-0 flex-1 flex items-start gap-1.5 flex-wrap">
-                      <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0", levelTone(e.level))}>
-                        {normalizeLevel(e.level)}
-                      </Badge>
-                      {e.service && (
-                        <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                          {e.service}
-                        </Badge>
-                      )}
-                      <span className="text-foreground/90 break-all leading-snug">{e.title}</span>
-                    </div>
-                  </div>
-                ))}
+                {overview.events.slice(0, EVENT_CAP).map(renderEvent)}
+                <AnimatePresence initial={false}>
+                  {showAllEvents && moreEvents > 0 && (
+                    <motion.div
+                      key="more"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: EASE }}
+                      className="overflow-hidden space-y-1.5"
+                    >
+                      {overview.events.slice(EVENT_CAP).map((e, i) => renderEvent(e, i + EVENT_CAP))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                {moreEvents > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllEvents((v) => !v)}
+                    className="text-xs font-medium text-primary hover:underline pl-[5.75rem]"
+                  >
+                    {showAllEvents ? "Show less" : `Show ${moreEvents} more`}
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -160,24 +189,6 @@ export function ProjectOverview({ projectId, projectName, window, onAction }: Pr
         </div>
       )}
 
-      {hasData && overview.suggested_actions.length > 0 && (
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {overview.suggested_actions.map((a, i) => (
-            <Button
-              key={i}
-              size="sm"
-              variant="outline"
-              className="h-7 px-2.5 text-xs"
-              onClick={() => onAction(a)}
-            >
-              {a.kind === "investigate"
-                ? <Microscope className="size-3 mr-1" />
-                : <MessageSquare className="size-3 mr-1" />}
-              {a.label}
-            </Button>
-          ))}
-        </div>
-      )}
     </div>
   )
 }

@@ -13,6 +13,18 @@ import type { ChatMessageProps } from "@/lib/types"
 
 export type { ChatMessageProps }
 
+// Animated three-dot "assistant is typing" indicator shown between send and
+// the first streamed token of a one-shot RAG reply.
+function TypingDots() {
+  return (
+    <span className="inline-flex items-center gap-1 py-1" aria-label="Assistant is typing">
+      <span className="size-1.5 rounded-full bg-foreground/40 animate-bounce [animation-delay:-0.3s]" />
+      <span className="size-1.5 rounded-full bg-foreground/40 animate-bounce [animation-delay:-0.15s]" />
+      <span className="size-1.5 rounded-full bg-foreground/40 animate-bounce" />
+    </span>
+  )
+}
+
 function cleanContent(raw: string): string {
   if (!raw) return raw
   return raw
@@ -24,7 +36,6 @@ function cleanContent(raw: string): string {
 export function ChatMessageView({
   role,
   content,
-  chunkIds: _chunkIds,
   confidence,
   isClarification,
   streaming,
@@ -96,7 +107,7 @@ export function ChatMessageView({
               <ReactMarkdown>{displayed}</ReactMarkdown>
             </div>
           ) : streaming ? (
-            <span className="opacity-60">…</span>
+            <TypingDots />
           ) : (
             ""
           )}

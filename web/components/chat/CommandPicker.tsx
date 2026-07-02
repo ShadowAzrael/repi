@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import { cn } from "@/lib/utils"
 import { Activity } from "lucide-react"
 
@@ -22,7 +22,7 @@ interface CommandPickerProps {
   onActiveIndexChange: (idx: number) => void
 }
 
-export function CommandPicker({ filter, onSelect, onDismiss, activeIndex, onActiveIndexChange }: CommandPickerProps) {
+export function CommandPicker({ filter, onSelect, activeIndex, onActiveIndexChange }: CommandPickerProps) {
   const listRef = useRef<HTMLDivElement>(null)
   const filtered = COMMANDS.filter((c) => c.name.startsWith(filter.toLowerCase()))
 

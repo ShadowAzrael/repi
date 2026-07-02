@@ -260,8 +260,8 @@ export default function DocsPage() {
             <span>Any LLM</span>
           </div>
           <h1 className="text-6xl sm:text-8xl font-black tracking-normal mb-8 max-w-4xl leading-[0.9] text-balance">
-            Stop grepping.<br />
-            <span className="text-muted-foreground/40">Start knowing.</span>
+            Stop grepping<br />
+            <span className="text-muted-foreground/40">Start knowing</span>
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mb-12 leading-relaxed text-balance font-medium">
             repi ingests logs into PostgreSQL, indexes them with hybrid search (ParadeDB BM25 + pgvector),
@@ -270,7 +270,7 @@ export default function DocsPage() {
           <div className="flex flex-col sm:flex-row gap-4 mb-16">
             <Link href="/?demo=1">
               <Button size="lg" className="rounded-full px-10 h-14 text-base font-bold shadow-xl shadow-foreground/10 hover:shadow-foreground/20 transition-all hover:-translate-y-0.5">
-                ▶ Try Demo
+                Try Demo
               </Button>
             </Link>
             <a

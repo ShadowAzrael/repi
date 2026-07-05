@@ -6,9 +6,9 @@ Local-first log investigation engine. repi ingests logs into PostgreSQL, indexes
 
 ```
 repi/
-├── cli.py          # Typer CLI — lifecycle commands: init, serve, ui, stop
-├── worker.py       # Background file watcher — polls watcher_configs, ingests new log bytes
-├── api/            # FastAPI — ingest, chat, investigate, conversations, projects, watchers, config endpoints
+├── cli.py          # Typer CLI, lifecycle commands: init, serve, ui, stop
+├── worker.py       # Background file watcher, polls watcher_configs, ingests new log bytes
+├── api/            # FastAPI: ingest, chat, investigate, conversations, projects, watchers, config endpoints
 ├── core/           # Settings (pydantic-settings), DI container, Redis cache
 ├── ingestion/      # Log parsing → signature clustering → embedding → upsert
 ├── retrieval/      # pgvector HNSW + ParadeDB BM25, RRF fusion, query expansion, timeline + cluster views
@@ -115,24 +115,24 @@ uv run python eval/run_multi_model.py
 
 ## Configuration keys
 
-All keys live in `.repi/config.json` (see `config.example.json` for the full schema). Setting them in the shell or a `.env` file does nothing — Settings reads only this file.
+All keys live in `.repi/config.json` (see `config.example.json` for the full schema). Setting them in the shell or a `.env` file does nothing, Settings reads only this file.
 
 | Key | Default | Description |
 |----------|---------|-------------|
 | `REPI_ENV` | `production` | `production` \| `development`. Production = quiet logs, no auto-reload. |
 | `LOG_LEVEL` | `INFO` | `DEBUG` \| `INFO` \| `WARNING` \| `ERROR`. |
 | `DATABASE_URL` | `postgresql+asyncpg://repi_user:password_here@localhost:5432/repi` | PostgreSQL asyncpg URL. The docker image ships a docker-aware default (`db:5432`). |
-| `LLM_PROVIDER` | `openai` | `openai` \| `anthropic` \| `mistral` \| `gemini` \| `ollama` |
+| `LLM_PROVIDER` | `openai` | `openai` \| `anthropic` \| `mistral` \| `gemini` \| `openrouter` \| `ollama` |
 | `LLM_MODEL` | provider default | Override model name |
-| `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `MISTRAL_API_KEY` / `GEMINI_API_KEY` / `LLM_API_KEY` | — | Provider API key. Set the one that matches your `LLM_PROVIDER`. |
-| `REDIS_URL` | `redis://localhost:6379` | Redis for caching |
-| `ENABLE_REDIS_CACHE` | `true` | Set `false` to disable Redis |
+| `LLM_API_KEY` | none | Provider-agnostic API key, works for any `LLM_PROVIDER`. Use `OPENROUTER_API_KEY` instead when `LLM_PROVIDER=openrouter`. |
+| `EMBEDDING_BACKEND` | `bge` | `bge` (BAAI/bge-small-en-v1.5) \| `fastembed` \| `torch` (both all-MiniLM-L6-v2) \| `nomic` (nomic-embed-text-v1.5, needs schema migration) |
+| `FTS_BACKEND` | `paradedb` | `paradedb` (BM25 via pg_search) \| `pg` (PostgreSQL tsvector fallback) |
 | `TIME_WINDOW_INITIAL_MINUTES` | `10` | First search window for investigation |
 | `TIME_WINDOW_EXPANSIONS` | `60,360,1440` | Progressive window expansion (minutes) |
 | `UI_PORT` | `3000` | Port the web UI binds to (read by `repi ui`) |
 | `WATCHER_CONFIG_REFRESH_SECS` | `30` | How often the worker polls for config changes |
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama endpoint |
-| `LLM_MAX_CALLS_PER_MIN` | `10` | Maximum LLM API calls per minute in the ReAct loop. Increase for high-tier API plans. |
+| `LLM_MAX_CALLS_PER_MIN` | `60` | Maximum LLM API calls per minute in the ReAct loop. Increase for high-tier API plans. |
 
 ## Development
 
@@ -143,10 +143,10 @@ uv run pytest tests/ -v
 # Run a single file
 uv run pytest tests/investigation/test_react_loop.py -v
 
-# Investigation eval — three scripted datasets graded against expected.json
+# Investigation eval: three scripted datasets graded against expected.json
 uv run python eval/run_evals.py
 
-# RAGAS retrieval eval — measures retrieval quality in isolation
+# RAGAS retrieval eval: measures retrieval quality in isolation
 uv run python eval/ragas_eval.py --skip-ragas          # fast: retrieval metrics only
 uv run python eval/ragas_eval.py --evaluator-provider mistral  # full: includes LLM-judged RAGAS scores
 uv run python eval/ragas_eval.py --dataset ragas_loghub_real   # single dataset
@@ -154,7 +154,7 @@ uv run python eval/ragas_eval.py --dataset ragas_loghub_real   # single dataset
 
 ## Contributing
 
-Bug reports and feature requests go in [GitHub Issues](https://github.com/VarunGitGood/repi/issues). PRs welcome — tests should pass (`uv run pytest tests/ -q`) and the docker image should still build.
+Bug reports and feature requests go in [GitHub Issues](https://github.com/VarunGitGood/repi/issues). PRs welcome, tests should pass (`uv run pytest tests/ -q`) and the docker image should still build.
 
 ## License
 

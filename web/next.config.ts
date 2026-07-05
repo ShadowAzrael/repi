@@ -5,9 +5,7 @@ import type { NextConfig } from "next";
 // localhost:8000 by default; override via NEXT_REPI_API_INTERNAL_URL when the
 // API lives in a sibling container or off-host.
 const apiTarget =
-  process.env.NEXT_REPI_API_INTERNAL_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://127.0.0.1:8000";
+  process.env.NEXT_REPI_API_INTERNAL_URL || "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   output: "standalone",

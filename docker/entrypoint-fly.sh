@@ -16,6 +16,7 @@ fields = [
     "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "MISTRAL_API_KEY",
     "GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENROUTER_API_KEY",
     "FTS_BACKEND", "EMBEDDING_BACKEND", "CORS_ORIGINS",
+    "DEMO_MODE", "DEMO_DAILY_LLM_BUDGET",
 ]
 
 config = {k: os.environ[k] for k in fields if os.environ.get(k)}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { API_BASE, api } from "@/lib/api"
 import { isDemoMode } from "@/lib/public-mode"
 import { ChatInput } from "@/components/chat/ChatInput"
@@ -472,13 +472,15 @@ export default function HomePage() {
           )}
         </main>
         {demoMode && !demoComplete && (
-          <DemoTour
-            projectId=""
-            onStartInvestigation={startDemoInvestigation}
-            investigationStarted={!!demoInvestigationId}
-            investigationDone={demoInvestigationDone}
-            onDismiss={() => { setDemoComplete(true); sessionStorage.setItem("repi.demoComplete", "1") }}
-          />
+          <Suspense fallback={null}>
+            <DemoTour
+              projectId=""
+              onStartInvestigation={startDemoInvestigation}
+              investigationStarted={!!demoInvestigationId}
+              investigationDone={demoInvestigationDone}
+              onDismiss={() => { setDemoComplete(true); sessionStorage.setItem("repi.demoComplete", "1") }}
+            />
+          </Suspense>
         )}
       </div>
     )
@@ -487,13 +489,15 @@ export default function HomePage() {
   return (
     <div className="flex h-[calc(100vh-3.5rem)] overflow-hidden flex-col md:flex-row">
       {demoMode && project && !demoComplete && (
-        <DemoTour
-          projectId={project.id}
-          onStartInvestigation={startDemoInvestigation}
-          investigationStarted={!!demoInvestigationId}
-          investigationDone={demoInvestigationDone}
-          onDismiss={() => { setDemoComplete(true); sessionStorage.setItem("repi.demoComplete", "1") }}
-        />
+        <Suspense fallback={null}>
+          <DemoTour
+            projectId={project.id}
+            onStartInvestigation={startDemoInvestigation}
+            investigationStarted={!!demoInvestigationId}
+            investigationDone={demoInvestigationDone}
+            onDismiss={() => { setDemoComplete(true); sessionStorage.setItem("repi.demoComplete", "1") }}
+          />
+        </Suspense>
       )}
       <ConversationSidebar
         activeId={conversationId}

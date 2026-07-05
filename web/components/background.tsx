@@ -23,7 +23,7 @@ interface BackgroundProps {
  */
 export function Background({ glow, fade = false }: BackgroundProps) {
   const pathname = usePathname() ?? "/"
-  const showGlow = glow ?? pathname.startsWith("/repi")
+  const showGlow = glow ?? pathname === "/"
 
   return (
     <div

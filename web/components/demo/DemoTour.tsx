@@ -51,7 +51,7 @@ export function DemoTour({
       const sp = new URLSearchParams(Array.from(params.entries()))
       sp.set("demo", "1")
       sp.set("step", String(next))
-      router.replace(`/?${sp.toString()}`, { scroll: false })
+      router.replace(`/chats?${sp.toString()}`, { scroll: false })
     },
     [params, router],
   )
@@ -64,12 +64,12 @@ export function DemoTour({
   }, [stepIdx, setStep])
   const onSkip = useCallback(() => {
     onDismiss?.()
-    router.replace("/", { scroll: false })
+    router.replace("/chats", { scroll: false })
   }, [router, onDismiss])
   const onRestart = useCallback(() => setStep(0), [setStep])
   const onFreePlay = useCallback(() => {
     onDismiss?.()
-    router.replace("/", { scroll: false })
+    router.replace("/chats", { scroll: false })
   }, [router, onDismiss])
 
   // Once the investigation is running we dock the card to a corner so the user

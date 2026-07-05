@@ -1,5 +1,6 @@
 import json
 import logging
+from urllib.parse import urlsplit, urlunsplit
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from repi.api.guards import block_in_demo
@@ -11,12 +12,30 @@ logger = logging.getLogger("repi.api.config")
 router = APIRouter()
 
 
+def _mask_url_password(value: str) -> str:
+    """Redact the password segment of a connection-string-style URL,
+    leaving scheme/user/host/port/path visible (useful for verifying config
+    without leaking the credential)."""
+    try:
+        parts = urlsplit(value)
+    except ValueError:
+        return value
+    if not parts.password:
+        return value
+    netloc = f"{parts.username}:****@{parts.hostname}"
+    if parts.port:
+        netloc += f":{parts.port}"
+    return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
+
+
 def _mask_secrets(data: dict) -> dict:
     masked = {}
     for key, value in data.items():
         if key.endswith(("_KEY", "_SECRET", "_TOKEN")) and value:
             s = str(value)
             masked[key] = f"{s[:4]}...{s[-4:]}" if len(s) > 10 else "***"
+        elif isinstance(value, str) and "://" in value:
+            masked[key] = _mask_url_password(value)
         else:
             masked[key] = value
     return masked

@@ -280,7 +280,7 @@ export default function DocsPage() {
               {FEATURES.map((f) => (
                 <div
                   key={f.title}
-                  className="group relative border border-foreground/[0.05] rounded-3xl p-8 bg-card hover:border-foreground/10 transition-all hover:shadow-2xl hover:shadow-foreground/[0.02]"
+                  className="group relative border border-foreground/[0.05] rounded-3xl p-8 bg-muted hover:border-foreground/10 transition-all hover:shadow-2xl hover:shadow-foreground/[0.02]"
                 >
                   <div className="mb-6 bg-muted size-12 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
                     <f.icon className="h-6 w-6" />

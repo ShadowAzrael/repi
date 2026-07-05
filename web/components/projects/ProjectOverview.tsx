@@ -46,6 +46,10 @@ interface ProjectOverviewProps {
   projectId: string
   projectName: string
   window?: string
+  // Bubbles the fetched suggested_actions up to the parent so it doesn't
+  // need its own independent GET /projects/{id}/overview call just to keep
+  // the chat input's suggestions populated on first load.
+  onSuggestedActions?: (actions: SuggestedAction[]) => void
 }
 
 /**
@@ -54,7 +58,7 @@ interface ProjectOverviewProps {
  * services, and suggested next actions. Fetched live on mount; not persisted
  * as a chat message.
  */
-export function ProjectOverview({ projectId, projectName, window }: ProjectOverviewProps) {
+export function ProjectOverview({ projectId, projectName, window, onSuggestedActions }: ProjectOverviewProps) {
   const [overview, setOverview] = useState<Overview | null>(null)
   const [failed, setFailed] = useState(false)
   const [showAllEvents, setShowAllEvents] = useState(false)
@@ -63,7 +67,11 @@ export function ProjectOverview({ projectId, projectName, window }: ProjectOverv
     let cancelled = false
     setOverview(null)
     api.projects.overview(projectId, window)
-      .then((d: Overview) => { if (!cancelled) setOverview(d) })
+      .then((d: Overview) => {
+        if (cancelled) return
+        setOverview(d)
+        onSuggestedActions?.(d.suggested_actions ?? [])
+      })
       .catch((e: any) => {
         if (!cancelled) {
           setFailed(true)

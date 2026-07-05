@@ -122,11 +122,14 @@ export default function HomePage() {
     return () => { cancelled = true }
   }, [demoMode, project])
 
-  // Project-scoped suggested actions for the chat bar. Fetched at page level
-  // (not just on the empty overview) so they stay available inside the chat
-  // input even after a conversation has messages or was loaded from history.
+  // Project-scoped suggested actions for the chat bar, for once a
+  // conversation has messages (the empty-landing ProjectOverview below
+  // isn't mounted then, so it can't supply these via its own callback).
+  // While the landing overview IS mounted, it fetches this same endpoint
+  // itself and reports back via onSuggestedActions — fetching it here too
+  // would just be a duplicate GET /projects/{id}/overview.
   useEffect(() => {
-    if (!project) return
+    if (!project || turns.length === 0) return
     let cancelled = false
     api.projects.overview(project.id)
       .then((d: { suggested_actions?: SuggestedAction[] }) => {
@@ -134,7 +137,7 @@ export default function HomePage() {
       })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [project])
+  }, [project, turns.length])
 
   // Restore the sticky toggle from localStorage on mount.
   useEffect(() => {
@@ -541,6 +544,7 @@ export default function HomePage() {
               <ProjectOverview
                 projectId={project.id}
                 projectName={project.name}
+                onSuggestedActions={setSuggestions}
               />
             ) : null
           ) : (

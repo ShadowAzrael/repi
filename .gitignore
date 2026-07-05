@@ -33,3 +33,7 @@ CLAUDE.md
 
 # Local docs / personal notes — not for the public repo
 /docs/
+
+# Fly deploy dockerfile — kept local only
+Dockerfile.fly
+fly.toml

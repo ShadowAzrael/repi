@@ -462,58 +462,57 @@ export default function HomePage() {
   // Demo mode skips this: the auto-select effect above is resolving the
   // Demo project; render an empty shell with the overlay on top so the user
   // sees the SeedingStep immediately instead of the picker flash.
+  // Rendered at the same position across both branches below so React
+  // reconciles it as a prop update (projectId "" -> real id) instead of an
+  // unmount/remount when the Demo project finishes resolving — otherwise the
+  // overlay's entrance animation replays and looks like a double flicker.
+  const demoOverlay = demoMode && !demoComplete && (
+    <Suspense fallback={null}>
+      <DemoTour
+        projectId={project?.id ?? ""}
+        onStartInvestigation={startDemoInvestigation}
+        investigationStarted={!!demoInvestigationId}
+        investigationDone={demoInvestigationDone}
+        onDismiss={() => { setDemoComplete(true); sessionStorage.setItem("repi.demoComplete", "1") }}
+      />
+    </Suspense>
+  )
+
   if (!conversationId && !project) {
     return (
-      <div className="flex flex-1 min-h-0 overflow-hidden flex-col md:flex-row">
-        <ConversationSidebar
-          activeId={conversationId}
-          onSelect={loadConversation}
-          refreshKey={sidebarRefresh}
-          mobileOpen={mobileSidebarOpen}
-          onMobileClose={() => setMobileSidebarOpen(false)}
-        />
-        <main className="flex-1 flex flex-col min-h-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden m-2 self-start"
-            aria-label="Open conversations"
-            onClick={() => setMobileSidebarOpen(true)}
-          >
-            <Menu className="size-5" />
-          </Button>
-          {demoMode ? null : (
-            <ProjectPicker onSelect={(p) => setProject({ id: p.id, name: p.name })} />
-          )}
-        </main>
-        {demoMode && !demoComplete && (
-          <Suspense fallback={null}>
-            <DemoTour
-              projectId=""
-              onStartInvestigation={startDemoInvestigation}
-              investigationStarted={!!demoInvestigationId}
-              investigationDone={demoInvestigationDone}
-              onDismiss={() => { setDemoComplete(true); sessionStorage.setItem("repi.demoComplete", "1") }}
-            />
-          </Suspense>
-        )}
-      </div>
+      <>
+        {demoOverlay}
+        <div className="flex flex-1 min-h-0 overflow-hidden flex-col md:flex-row">
+          <ConversationSidebar
+            activeId={conversationId}
+            onSelect={loadConversation}
+            refreshKey={sidebarRefresh}
+            mobileOpen={mobileSidebarOpen}
+            onMobileClose={() => setMobileSidebarOpen(false)}
+          />
+          <main className="flex-1 flex flex-col min-h-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden m-2 self-start"
+              aria-label="Open conversations"
+              onClick={() => setMobileSidebarOpen(true)}
+            >
+              <Menu className="size-5" />
+            </Button>
+            {demoMode ? null : (
+              <ProjectPicker onSelect={(p) => setProject({ id: p.id, name: p.name })} />
+            )}
+          </main>
+        </div>
+      </>
     )
   }
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] overflow-hidden flex-col md:flex-row">
-      {demoMode && project && !demoComplete && (
-        <Suspense fallback={null}>
-          <DemoTour
-            projectId={project.id}
-            onStartInvestigation={startDemoInvestigation}
-            investigationStarted={!!demoInvestigationId}
-            investigationDone={demoInvestigationDone}
-            onDismiss={() => { setDemoComplete(true); sessionStorage.setItem("repi.demoComplete", "1") }}
-          />
-        </Suspense>
-      )}
+    <>
+      {demoOverlay}
+      <div className="flex h-[calc(100vh-3.5rem)] overflow-hidden flex-col md:flex-row">
       <ConversationSidebar
         activeId={conversationId}
         onSelect={loadConversation}
@@ -606,7 +605,8 @@ export default function HomePage() {
           busy={busy}
         />
       </main>
-    </div>
+      </div>
+    </>
   )
 }
 

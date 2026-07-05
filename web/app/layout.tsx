@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Navbar } from "@/components/navbar";
 import { Background } from "@/components/background";
+import { Analytics } from "@vercel/analytics/next";
 
 // Geist for body/headings, Geist Mono for code/logs (backs the `--font-mono`
 // slot referenced in globals.css).
@@ -46,6 +47,7 @@ export default function RootLayout({
           </div>
           <Toaster position="top-right" />
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );

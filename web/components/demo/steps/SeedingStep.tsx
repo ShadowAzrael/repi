@@ -11,11 +11,11 @@ const STAGES = ["parse", "chunk", "embed", "index"] as const
 type Stage = (typeof STAGES)[number]
 
 const FILES: { name: string; service: string; lines: number; chunks: number }[] = [
-  { name: "read-states-svc.log", service: "read-states-svc", lines: 38, chunks: 14 },
-  { name: "gateway.log",          service: "gateway",         lines: 52, chunks: 19 },
-  { name: "message-svc.log",      service: "message-svc",     lines: 31, chunks: 11 },
-  { name: "presence-svc.log",     service: "presence-svc",    lines: 22, chunks: 8  },
-  { name: "cdn-edge.log",         service: "cdn-edge",        lines: 28, chunks: 10 },
+  { name: "read-states-svc.log", service: "read-states-svc", lines: 38, chunks: 120  },
+  { name: "gateway.log",          service: "gateway",         lines: 52, chunks: 190  },
+  { name: "message-svc.log",      service: "message-svc",     lines: 31, chunks: 1100 },
+  { name: "presence-svc.log",     service: "presence-svc",    lines: 22, chunks: 302  },
+  { name: "cdn-edge.log",         service: "cdn-edge",        lines: 28, chunks: 109  },
 ]
 
 // 5 files × 4 stages × ~250ms = ~5s; fast enough to feel snappy, slow enough to read.
@@ -58,8 +58,16 @@ export function SeedingStep() {
       <div>
         <h2 className="text-xl font-bold tracking-tight">Seeding: Discord gateway cascade</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          5 services · {FILES.reduce((a, f) => a + f.lines, 0)} log lines · chunked, embedded with
-          all-MiniLM-L6-v2, and indexed into pgvector HNSW + ParadeDB BM25.
+          5 services · {FILES.reduce((a, f) => a + f.lines, 0)} log lines, ingested the same way a
+          registered watcher would: parsed, clustered into 30s-window signatures, embedded, and
+          indexed for hybrid retrieval.
+        </p>
+        <p className="text-sm text-muted-foreground mt-1">
+          Embedding backend is configurable per deployment (
+          <span className="font-mono text-xs">EMBEDDING_BACKEND</span>): BGE
+          (<span className="font-mono text-xs">bge-small-en-v1.5</span>), all-MiniLM-L6-v2 (fastembed
+          or torch), or Nomic. Indexed into pgvector HNSW for dense search and ParadeDB BM25 for
+          full-text, fused with RRF (Reciprocal Rank Fusion) at query time.
         </p>
       </div>
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Brand } from "@/components/brand";
+import { ThemeToggle } from "@/components/docs/theme-toggle";
 import { motion } from "framer-motion";
 
 export function Navbar() {
@@ -43,6 +44,7 @@ export function Navbar() {
             </Link>
           </nav>
         </div>
+        <ThemeToggle />
       </div>
     </motion.header>
   );

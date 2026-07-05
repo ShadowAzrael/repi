@@ -47,7 +47,7 @@ export function InvestigationStep({ projectId, onStart, done, docked }: Investig
   }, [projectId, onStart])
 
   // Docked: card is parked in the corner; the real stream renders in the
-  // dashboard. Keep this panel compact — a status line, nothing that competes.
+  // dashboard. Keep this panel compact: a status line, nothing that competes.
   if (docked) {
     return (
       <div className="space-y-2">
@@ -66,7 +66,7 @@ export function InvestigationStep({ projectId, onStart, done, docked }: Investig
           )}
           <span className="text-muted-foreground">
             {done
-              ? "RCA compiled — shown in the dashboard. Advancing to evals…"
+              ? "RCA compiled, shown in the dashboard. Advancing to evals…"
               : "Agent is gathering evidence in the dashboard behind this panel →"}
           </span>
         </div>

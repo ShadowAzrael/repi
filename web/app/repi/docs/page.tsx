@@ -42,7 +42,7 @@ const FEATURES = [
     icon: Bot,
     title: "Autonomous ReAct Loop",
     description:
-      "LLM thinks, calls tools, observes results — up to 10 iterations per investigation to surface the actual root cause.",
+      "LLM thinks, calls tools, observes results: up to 10 iterations per investigation to surface the actual root cause.",
   },
   {
     icon: Eye,
@@ -54,7 +54,7 @@ const FEATURES = [
     icon: Layers,
     title: "Multi-LLM",
     description:
-      "OpenAI, Anthropic, Mistral, Gemini, Ollama — swap your provider with one line of .repi/config.json (or one click in the UI).",
+      "OpenAI, Anthropic, Mistral, Gemini, Ollama: swap your provider with one line of .repi/config.json (or one click in the UI).",
   },
   {
     icon: Clock,
@@ -145,7 +145,7 @@ const ENV_VARS = [
   {
     name: "LLM_PROVIDER",
     default: "openai",
-    description: "openai | anthropic | mistral | gemini | ollama",
+    description: "openai | anthropic | mistral | gemini | openrouter | ollama",
   },
   {
     name: "LLM_MODEL",
@@ -153,19 +153,9 @@ const ENV_VARS = [
     description: "Override the default model for the selected provider",
   },
   {
-    name: "OPENAI_API_KEY",
-    default: "—",
-    description: "Provider API key (also ANTHROPIC_API_KEY, MISTRAL_API_KEY, GEMINI_API_KEY)",
-  },
-  {
-    name: "REDIS_URL",
-    default: "redis://localhost:6379",
-    description: "Redis connection URL for response caching",
-  },
-  {
-    name: "ENABLE_REDIS_CACHE",
-    default: "true",
-    description: "Set false to disable Redis caching",
+    name: "LLM_API_KEY",
+    default: "none",
+    description: "Provider-agnostic API key, works for any LLM_PROVIDER. Use OPENROUTER_API_KEY instead when LLM_PROVIDER=openrouter.",
   },
   {
     name: "TIME_WINDOW_INITIAL_MINUTES",
@@ -351,7 +341,7 @@ export default function DocsPage() {
               <h2 className="text-4xl font-black tracking-tight mb-6">Always-on log ingestion</h2>
               <p className="text-lg text-muted-foreground font-medium leading-relaxed max-w-3xl">
                 The worker watches directories for new log bytes and ingests them automatically.
-                It tracks a byte offset per file so it only processes what&apos;s new — restarts are safe.
+                It tracks a byte offset per file so it only processes what&apos;s new, restarts are safe.
               </p>
             </div>
             <div className="grid grid-cols-1 gap-12">
@@ -385,7 +375,7 @@ export default function DocsPage() {
               <p className="text-lg text-muted-foreground font-medium max-w-2xl">
                 All settings live in{" "}
                 <code className="font-mono text-sm bg-muted px-2 py-0.5 rounded-md border border-foreground/5">/app/.repi/config.json</code>
-                {" "}inside the container — seeded with docker-aware defaults on first boot, then editable via the web UI&apos;s Config page (the API hot-reloads). Shell env vars and{" "}
+                {" "}inside the container, seeded with docker-aware defaults on first boot, then editable via the web UI&apos;s Config page (the API hot-reloads). Shell env vars and{" "}
                 <code className="font-mono text-sm bg-muted px-2 py-0.5 rounded-md border border-foreground/5">.env</code>{" "}
                 files are intentionally ignored.
               </p>

@@ -9,7 +9,7 @@ export function ModesStep() {
       <div>
         <h2 className="text-xl font-bold tracking-tight">Two modes, same retrieval</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Both share hybrid search (BM25 + pgvector w/ RRF). One answers, one investigates.
+          Both share hybrid search (BM25 + pgvector w/ RRF, Reciprocal Rank Fusion). One answers, one investigates.
         </p>
       </div>
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { api } from "@/lib/api"
 import { Badge } from "@/components/ui/badge"
-import { Trophy } from "lucide-react"
+import { Trophy, Loader2 } from "lucide-react"
 
 type AgentRow = {
   model: string
@@ -36,13 +36,14 @@ const STATIC_RETRIEVAL_FALLBACK: RetrievalRow[] = [
 ]
 
 function fmt(n: number | null | undefined): string {
-  return n === null || n === undefined ? "—" : n.toFixed(2)
+  return n === null || n === undefined ? "-" : n.toFixed(2)
 }
 
 export function EvalStep() {
-  const [agentRows, setAgentRows] = useState<AgentRow[]>(STATIC_AGENT_FALLBACK)
-  const [retrievalRows, setRetrievalRows] = useState<RetrievalRow[]>(STATIC_RETRIEVAL_FALLBACK)
+  const [agentRows, setAgentRows] = useState<AgentRow[]>([])
+  const [retrievalRows, setRetrievalRows] = useState<RetrievalRow[]>([])
   const [source, setSource] = useState<"live" | "static">("static")
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
@@ -53,12 +54,22 @@ export function EvalStep() {
       if (cancelled) return
       const liveAgent = agent?.models && agent.models.length > 0 ? agent.models : null
       const liveRetrieval = retrieval?.datasets && retrieval.datasets.length > 0 ? retrieval.datasets : null
-      if (liveAgent) setAgentRows(liveAgent)
-      if (liveRetrieval) setRetrievalRows(liveRetrieval)
+      setAgentRows(liveAgent ?? STATIC_AGENT_FALLBACK)
+      setRetrievalRows(liveRetrieval ?? STATIC_RETRIEVAL_FALLBACK)
       setSource(liveAgent || liveRetrieval ? "live" : "static")
+      setLoading(false)
     })
     return () => { cancelled = true }
   }, [])
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+        <Loader2 className="size-5 animate-spin" />
+        Fetching latest metrics…
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-4">
@@ -69,7 +80,7 @@ export function EvalStep() {
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
           RAGAS grades retrieval quality in isolation; the agent eval grades the
-          compiled answer end-to-end. Same retrieval pipeline, same datasets —
+          compiled answer end-to-end. Same retrieval pipeline, same datasets,
           tested with mistral-large.
         </p>
       </div>
@@ -120,7 +131,7 @@ export function EvalStep() {
                     {i === 0 && <span className="mr-1">🥇</span>}
                     {r.model}
                   </td>
-                  <td className="py-2 px-3 text-muted-foreground">{r.provider ?? "—"}</td>
+                  <td className="py-2 px-3 text-muted-foreground">{r.provider ?? "-"}</td>
                   <td className="py-2 px-3 text-right font-mono tabular-nums">{fmt(r.aggregate_score)}</td>
                 </tr>
               ))}

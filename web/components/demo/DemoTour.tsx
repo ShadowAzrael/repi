@@ -101,9 +101,9 @@ export function DemoTour({
       case "eval":
         return <EvalStep />
       case "close":
-        return <CloseStep onRestart={onRestart} onFreePlay={onFreePlay} />
+        return <CloseStep onRestart={onRestart} />
     }
-  }, [step, projectId, onStartInvestigation, investigationDone, docked, onRestart, onFreePlay])
+  }, [step, projectId, onStartInvestigation, investigationDone, docked, onRestart])
 
   return (
     <div
@@ -112,7 +112,7 @@ export function DemoTour({
         docked ? "items-end justify-end p-4 sm:p-6" : "items-center justify-center",
       )}
     >
-      {/* Backdrop only in centered mode — docked mode hands the dashboard back. */}
+      {/* Backdrop only in centered mode, docked mode hands the dashboard back. */}
       <AnimatePresence>
         {!docked && (
           <>

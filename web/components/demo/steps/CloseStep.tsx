@@ -1,7 +1,8 @@
 "use client"
 
+import type { ComponentType } from "react"
 import { Button } from "@/components/ui/button"
-import { Globe, RotateCw, Gamepad2 } from "lucide-react"
+import { Globe, RotateCw } from "lucide-react"
 
 function Github({ className }: { className?: string }) {
   return (
@@ -19,59 +20,75 @@ function Linkedin({ className }: { className?: string }) {
   )
 }
 
-interface CloseStepProps {
-  onRestart: () => void
-  onFreePlay: () => void
+function XTwitter({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  )
 }
 
-export function CloseStep({ onRestart, onFreePlay }: CloseStepProps) {
+function DevTo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M7.42 10.05c-.18-.16-.46-.23-.84-.23H6.1v4.34h.48c.38 0 .66-.08.84-.23.18-.16.27-.44.27-.83v-2.22c0-.4-.09-.67-.27-.83zM24 4v16H0V4h24zM8.56 12.42c0-.94-.28-1.66-.83-2.15-.55-.5-1.4-.75-2.55-.75H4.1v6.96h1.08c1.15 0 2-.25 2.55-.75.55-.5.83-1.22.83-2.16v-1.15zm4.98-1.9v-1.02H9.99v6.96h3.55v-1.02h-2.35v-1.98h2.1v-1.02h-2.1v-1.92h2.35zm5.46-1.02h-1.28l-1.24 4.76-1.25-4.76h-1.28l1.87 6.96h1.31z" />
+    </svg>
+  )
+}
+
+function Medium({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z" />
+    </svg>
+  )
+}
+
+interface CloseStepProps {
+  onRestart: () => void
+}
+
+const SOCIALS: { href: string; label: string; icon: ComponentType<{ className?: string }> }[] = [
+  { href: "https://github.com/VarunGitGood/repi", label: "GitHub", icon: Github },
+  { href: "https://vrun.vercel.app", label: "Blog", icon: Globe },
+  { href: "https://www.linkedin.com/in/varun-singh-018242224/", label: "LinkedIn", icon: Linkedin },
+  { href: "#", label: "Twitter", icon: XTwitter },
+  { href: "#", label: "Dev.to", icon: DevTo },
+  { href: "#", label: "Medium", icon: Medium },
+]
+
+export function CloseStep({ onRestart }: CloseStepProps) {
   return (
     <div className="space-y-5">
       <div>
         <h2 className="text-xl font-bold tracking-tight">Built by Varun Singh</h2>
         <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-          repi is a reference implementation of an autonomous log-investigation agent built to
-          show that production AI means known cost, known latency, and a full audit trail of
-          every thought, tool call, and observation.
+          repi is an autonomous incident investigation engine for distributed systems that
+          performs cross-service log search and AI-driven root-cause analysis. It was built to
+          demonstrate how production AI systems should be engineered: deterministic workflows,
+          predictable cost and latency, comprehensive observability, and a complete audit trail
+          of every decision the agent makes.
         </p>
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        <a
-          href="https://github.com/VarunGitGood/repi"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex flex-col items-center gap-1.5 rounded-lg border bg-background/60 px-3 py-3 text-xs hover:bg-muted/50 transition-colors"
-        >
-          <Github className="size-4" />
-          GitHub
-        </a>
-        <a
-          href="https://vrun.vercel.app"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex flex-col items-center gap-1.5 rounded-lg border bg-background/60 px-3 py-3 text-xs hover:bg-muted/50 transition-colors"
-        >
-          <Globe className="size-4" />
-          Blog
-        </a>
-        <a
-          href="https://www.linkedin.com/in/varun-singh-018242224/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex flex-col items-center gap-1.5 rounded-lg border bg-background/60 px-3 py-3 text-xs hover:bg-muted/50 transition-colors"
-        >
-          <Linkedin className="size-4" />
-          LinkedIn
-        </a>
+        {SOCIALS.map(({ href, label, icon: Icon }) => (
+          <a
+            key={label}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex flex-col items-center gap-1.5 rounded-lg border bg-background/60 px-3 py-3 text-xs hover:bg-muted/50 transition-colors"
+          >
+            <Icon className="size-4" />
+            {label}
+          </a>
+        ))}
       </div>
 
       <div className="flex items-center gap-2 pt-2">
         <Button variant="outline" size="sm" onClick={onRestart}>
           <RotateCw className="size-3.5" /> Restart demo
-        </Button>
-        <Button size="sm" onClick={onFreePlay}>
-          <Gamepad2 className="size-3.5" /> Free play
         </Button>
       </div>
     </div>

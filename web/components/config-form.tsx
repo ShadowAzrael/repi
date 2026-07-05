@@ -68,11 +68,11 @@ export function ConfigForm() {
         </div>
       )}
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Database & Redis */}
+        {/* Database */}
         <Card>
           <CardHeader>
             <CardTitle>Infrastructure</CardTitle>
-            <CardDescription>Database and Cache settings. Changes to DB URL may require restart.</CardDescription>
+            <CardDescription>Database settings. Changes to DB URL may require restart.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -83,24 +83,6 @@ export function ConfigForm() {
                 onChange={(e) => handleChange("DATABASE_URL", e.target.value)}
                 disabled={isDemo}
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="REDIS_URL">Redis URL</Label>
-              <Input
-                id="REDIS_URL"
-                value={config.REDIS_URL}
-                onChange={(e) => handleChange("REDIS_URL", e.target.value)}
-                disabled={isDemo}
-              />
-            </div>
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="ENABLE_REDIS_CACHE"
-                checked={config.ENABLE_REDIS_CACHE}
-                onCheckedChange={(val) => handleChange("ENABLE_REDIS_CACHE", val)}
-                disabled={isDemo}
-              />
-              <Label htmlFor="ENABLE_REDIS_CACHE">Enable Redis Cache</Label>
             </div>
           </CardContent>
         </Card>

@@ -9,7 +9,7 @@ interface DeepResearchToggleProps {
 }
 
 /**
- * Sticky on/off pill — when ON, the next user message routes to /investigate
+ * Sticky on/off pill: when ON, the next user message routes to /investigate
  * (full ReAct loop, live step stream). When OFF, /chat (single-shot RAG).
  *
  * Sticky like Claude Extended Thinking or OpenAI Deep Research: stays in
@@ -25,8 +25,8 @@ export function DeepResearchToggle({ on, onChange }: DeepResearchToggleProps) {
       onClick={() => onChange(!on)}
       title={
         on
-          ? "Deep Research is ON — next message runs a full multi-step investigation"
-          : "Deep Research is OFF — next message uses fast single-shot RAG"
+          ? "Investigate is ON, next message runs a full multi-step investigation"
+          : "Investigate is OFF, next message uses fast single-shot RAG"
       }
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
@@ -36,7 +36,7 @@ export function DeepResearchToggle({ on, onChange }: DeepResearchToggleProps) {
       )}
     >
       <Sparkles className={cn("h-3.5 w-3.5", on && "fill-primary")} />
-      Deep Research {on ? "on" : "off"}
+      Investigate {on ? "on" : "off"}
     </button>
   )
 }

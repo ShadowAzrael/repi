@@ -114,7 +114,7 @@ export function ChatInput({
   }
 
   return (
-    <div className="border-t bg-background p-4">
+    <div className="border-t bg-background/90 backdrop-blur-sm p-4">
       <div className="max-w-3xl mx-auto">
         <div className="relative rounded-2xl border border-border shadow-sm focus-within:ring-2 focus-within:ring-primary/20">
           {pickerVisible && (
@@ -176,7 +176,7 @@ export function ChatInput({
             onKeyDown={onKeyDown}
             placeholder={
               deepResearch
-                ? "Describe the incident — Deep Research will run a full multi-step investigation."
+                ? "Describe the incident, Investigate will run a full multi-step investigation."
                 : "Ask about your logs, or type / for commands…"
             }
             className="min-h-[80px] max-h-[280px] resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 p-4 pb-14"

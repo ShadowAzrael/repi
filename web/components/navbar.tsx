@@ -22,7 +22,7 @@ export function Navbar() {
       <div className="container flex h-14 items-center max-w-7xl mx-auto px-4">
         <div className="mr-4 flex flex-1">
           <Link
-            href="/"
+            href="/repi/docs"
             className="mr-6 flex items-center space-x-2 transition-transform hover:scale-105 active:scale-95 duration-200"
           >
             <Brand size={24} />

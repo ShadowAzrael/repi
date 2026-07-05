@@ -3,7 +3,16 @@
 
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
-CREATE EXTENSION IF NOT EXISTS pg_search;
+
+-- pg_search (ParadeDB) isn't available on every Postgres host (e.g. Supabase).
+-- Only needed when FTS_BACKEND=paradedb; skip quietly if unsupported so
+-- plain-tsvector hosts can apply this schema too.
+DO $$
+BEGIN
+    CREATE EXTENSION IF NOT EXISTS pg_search;
+EXCEPTION WHEN feature_not_supported OR undefined_file THEN
+    RAISE NOTICE 'pg_search extension unavailable, skipping (FTS_BACKEND=paradedb will not work)';
+END $$;
 
 -- Log chunks: core ingestion table
 CREATE TABLE IF NOT EXISTS log_chunks (
@@ -46,7 +55,8 @@ CREATE INDEX IF NOT EXISTS log_chunks_text_tsv_idx ON log_chunks USING gin (text
 -- source_service and log_level so cross-field queries work naturally.
 DO $$
 BEGIN
-    IF NOT EXISTS (
+    IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_search')
+       AND NOT EXISTS (
         SELECT 1 FROM pg_indexes WHERE indexname = 'log_chunks_bm25_idx'
     ) THEN
         CREATE INDEX log_chunks_bm25_idx ON log_chunks

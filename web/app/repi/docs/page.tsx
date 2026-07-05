@@ -3,7 +3,6 @@ import {
   Search, Bot, Eye, Layers, Clock, Database, Globe, ArrowRight,
 } from "lucide-react"
 import { Brand } from "@/components/brand"
-import { isPublicMode } from "@/lib/public-mode"
 
 function GithubIcon({ className }: { className?: string }) {
   return (
@@ -198,7 +197,6 @@ const ENV_VARS = [
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
 export default function DocsPage() {
-  const publicDeploy = isPublicMode()
   return (
     <div className="min-h-screen selection:bg-foreground selection:text-background">
       {/* Background dot grid / ambient glow / noise lives in <Background />
@@ -236,15 +234,13 @@ export default function DocsPage() {
                 <GithubIcon className="h-4 w-4" />
               </Button>
             </a>
-            {!publicDeploy && (
-              <Link
-                href="/"
-                className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-foreground text-background text-xs font-medium px-3 h-8 hover:opacity-90 transition-opacity"
-              >
-                Open Chat
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
+            <Link
+              href="/"
+              className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-foreground text-background text-xs font-medium px-3 h-8 hover:opacity-90 transition-opacity"
+            >
+              Open Chat
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
       </nav>

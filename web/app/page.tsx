@@ -268,7 +268,7 @@ export default function DocsPage() {
         </section>
 
         {/* ── Features ──────────────────────────────────────────────────────────── */}
-        <section id="features" className="scroll-mt-32 py-32 px-6 border-t border-foreground/[0.03]">
+        <section id="features" className="scroll-mt-32 py-32 px-6">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col items-start mb-20">
               <h2 className="text-4xl font-black tracking-tight mb-4">Everything you need to debug faster</h2>
@@ -280,7 +280,7 @@ export default function DocsPage() {
               {FEATURES.map((f) => (
                 <div
                   key={f.title}
-                  className="group relative border border-foreground/[0.05] rounded-3xl p-8 bg-muted hover:border-foreground/10 transition-all hover:shadow-2xl hover:shadow-foreground/[0.02]"
+                  className="group relative border border-foreground/10 rounded-3xl p-8 bg-foreground/[0.03] backdrop-blur-xl hover:bg-foreground/[0.05] hover:border-foreground/20 transition-all hover:shadow-2xl hover:shadow-foreground/[0.02]"
                 >
                   <div className="mb-6 bg-muted size-12 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
                     <f.icon className="h-6 w-6" />
@@ -294,7 +294,7 @@ export default function DocsPage() {
         </section>
 
         {/* ── Quick Start ───────────────────────────────────────────────────────── */}
-        <section id="quickstart" className="scroll-mt-32 py-32 px-6 border-t border-foreground/[0.03] bg-muted/10">
+        <section id="quickstart" className="scroll-mt-32 py-32 px-6">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-16">
               <h2 className="text-5xl font-black tracking-tight mb-6">Up and running in 5m</h2>
@@ -330,7 +330,7 @@ export default function DocsPage() {
         </section>
 
         {/* ── Worker ────────────────────────────────────────────────────────────── */}
-        <section id="worker" className="scroll-mt-32 py-32 px-6 border-t border-foreground/[0.03]">
+        <section id="worker" className="scroll-mt-32 py-32 px-6">
           <div className="max-w-4xl mx-auto">
             <div className="flex flex-col items-start mb-16">
               <h2 className="text-4xl font-black tracking-tight mb-6">Always-on log ingestion</h2>
@@ -363,7 +363,7 @@ export default function DocsPage() {
         </section>
 
         {/* ── Env Vars ──────────────────────────────────────────────────────────── */}
-        <section id="env-vars" className="scroll-mt-32 py-32 px-6 border-t border-foreground/[0.03] bg-muted/5">
+        <section id="env-vars" className="scroll-mt-32 py-32 px-6 bg-muted/5">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col items-center text-center mb-20">
               <h2 className="text-4xl font-black tracking-tight mb-4">Configuration</h2>
@@ -431,7 +431,7 @@ export default function DocsPage() {
         </section>
 
         {/* ── Footer ────────────────────────────────────────────────────────────── */}
-        <footer className="border-t border-foreground/[0.03] pt-24 pb-12 px-6">
+        <footer className="pt-24 pb-12 px-6">
           <div className="max-w-7xl mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-16 items-start mb-24">
               <div className="md:col-span-2">

@@ -1,3 +1,4 @@
+import hashlib
 import logging
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.orm import sessionmaker
@@ -108,20 +109,53 @@ class Container:
         """Return an async context manager that yields a DB session."""
         return self.async_session_maker()
 
+    # Launch-day kill switch: schema.sql is already fully applied against the
+    # live Supabase DB (tables, indexes, backfills all done) and the dataset
+    # is frozen (no new ingestion), so there is nothing left to migrate.
+    # Re-running it on every boot is what crashed prod tonight (a backfill
+    # scan blew past the DB's statement_timeout). Flip back to True once
+    # schema.sql actually changes and needs to ship again; the checksum guard
+    # below makes that safe (repeat boots no-op once applied).
+    APPLY_SCHEMA_ON_BOOT = False
+
     async def init_db(self) -> None:
-        """Apply db/schema.sql (idempotent) and open the connection pool."""
-        import pathlib
-
-        schema_file = pathlib.Path(__file__).resolve().parent.parent.parent / "db" / "schema.sql"
-        sql = schema_file.read_text()
-
+        """Apply db/schema.sql, skipping entirely if this exact file was already
+        applied. Without this, every boot re-runs the full script (backfills
+        and all) even when nothing changed, which on a table with real data
+        can blow past the DB's statement_timeout and crash-loop the app."""
         dsn = self.db_url.replace("postgresql+asyncpg://", "postgresql://")
         ssl_kwargs = {"ssl": "require"} if _requires_ssl(dsn) else {}
-        conn = await asyncpg.connect(dsn, **ssl_kwargs)
-        try:
-            await conn.execute(sql)
-        finally:
-            await conn.close()
+
+        if self.APPLY_SCHEMA_ON_BOOT:
+            import pathlib
+
+            schema_file = pathlib.Path(__file__).resolve().parent.parent.parent / "db" / "schema.sql"
+            sql = schema_file.read_text()
+            checksum = hashlib.sha256(sql.encode()).hexdigest()
+
+            conn = await asyncpg.connect(dsn, **ssl_kwargs)
+            try:
+                # Migration statements (index builds, backfills) can legitimately
+                # take longer than the default statement_timeout once tables have
+                # real data. This connection only ever runs schema.sql, so give
+                # it room rather than crash-looping the whole app on a slow but
+                # harmless one-time scan.
+                await conn.execute("SET statement_timeout = '300s'")
+                await conn.execute(
+                    "CREATE TABLE IF NOT EXISTS schema_migrations ("
+                    "checksum TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())"
+                )
+                already_applied = await conn.fetchval(
+                    "SELECT 1 FROM schema_migrations WHERE checksum = $1", checksum
+                )
+                if not already_applied:
+                    await conn.execute(sql)
+                    await conn.execute(
+                        "INSERT INTO schema_migrations (checksum) VALUES ($1) ON CONFLICT DO NOTHING",
+                        checksum,
+                    )
+            finally:
+                await conn.close()
 
         if not self.pool:
             self.pool = await asyncpg.create_pool(dsn, **ssl_kwargs)

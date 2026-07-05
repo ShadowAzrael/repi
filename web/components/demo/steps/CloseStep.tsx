@@ -49,12 +49,12 @@ interface CloseStepProps {
 }
 
 const SOCIALS: { href: string; label: string; icon: ComponentType<{ className?: string }> }[] = [
-  { href: "https://github.com/VarunGitGood/repi", label: "GitHub", icon: Github },
-  { href: "https://vrun.vercel.app", label: "Blog", icon: Globe },
+  { href: "https://github.com/VarunGitGood", label: "GitHub", icon: Github },
+  { href: "https://vrun.vercel.app/", label: "Blog", icon: Globe },
   { href: "https://www.linkedin.com/in/varun-singh-018242224/", label: "LinkedIn", icon: Linkedin },
-  { href: "#", label: "Twitter", icon: XTwitter },
-  { href: "#", label: "Dev.to", icon: DevTo },
-  { href: "#", label: "Medium", icon: Medium },
+  { href: "https://x.com/home", label: "Twitter", icon: XTwitter },
+  { href: "https://dev.to/varun7singh", label: "Dev.to", icon: DevTo },
+  { href: "https://medium.com/@varun7singh10", label: "Medium", icon: Medium },
 ]
 
 export function CloseStep({ onRestart }: CloseStepProps) {

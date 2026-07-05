@@ -243,10 +243,25 @@ CREATE INDEX IF NOT EXISTS log_chunks_project_ts_idx ON log_chunks (project_id, 
 -- writes it for new rows; the UPDATE below backfills pre-existing rows from
 -- the templated text body ("Signature: <sig>\nExamples: ...").
 ALTER TABLE log_chunks ADD COLUMN IF NOT EXISTS signature TEXT;
+-- Partial index on the backfill predicate itself: without it, this UPDATE
+-- (which reruns on every boot per the idempotent-migration pattern here)
+-- forces a sequential scan of the whole table to find zero matching rows
+-- once already backfilled. On a large log_chunks table that scan alone can
+-- exceed the DB's statement_timeout and crash-loop the app on startup.
+CREATE INDEX IF NOT EXISTS log_chunks_signature_null_idx ON log_chunks (id) WHERE signature IS NULL;
 UPDATE log_chunks
     SET signature = split_part(split_part(text, E'\n', 1), 'Signature: ', 2)
     WHERE signature IS NULL;
 CREATE INDEX IF NOT EXISTS log_chunks_signature_idx ON log_chunks (project_id, signature);
+
+-- Partial indexes on the project_id backfill predicate below, same reasoning
+-- as log_chunks_signature_null_idx above: these UPDATEs rerun every boot, so
+-- the NULL-check needs to be index-backed or it degrades into a full scan
+-- per table once the fleet has real data.
+CREATE INDEX IF NOT EXISTS log_chunks_project_null_idx      ON log_chunks (id)      WHERE project_id IS NULL;
+CREATE INDEX IF NOT EXISTS watcher_configs_project_null_idx ON watcher_configs (id) WHERE project_id IS NULL;
+CREATE INDEX IF NOT EXISTS conversations_project_null_idx   ON conversations (id)   WHERE project_id IS NULL;
+CREATE INDEX IF NOT EXISTS investigations_project_null_idx  ON investigations (id)  WHERE project_id IS NULL;
 
 -- Seed a Default project on first run and absorb all pre-project rows into it.
 -- Idempotent: the seed only fires when `projects` is empty, and the backfills

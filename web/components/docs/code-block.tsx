@@ -2,8 +2,14 @@
 
 import { useTheme } from "next-themes"
 import { useState, useEffect } from "react"
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter"
+import { PrismAsyncLight as SyntaxHighlighter } from "react-syntax-highlighter"
+import bash from "react-syntax-highlighter/dist/esm/languages/prism/bash"
 import { oneDark, prism } from "react-syntax-highlighter/dist/esm/styles/prism"
+
+// Only bash is ever rendered on the docs page today. The full `Prism` import
+// bundles every language grammar (~650KB); registering just what's used
+// keeps this out of the shared chunk.
+SyntaxHighlighter.registerLanguage("bash", bash)
 import { Copy, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 

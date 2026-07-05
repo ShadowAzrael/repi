@@ -22,6 +22,14 @@ from repi.investigation.tools import (
 from repi.embeddings import Embedder, create_embedder
 import asyncpg
 from typing import Optional
+from urllib.parse import urlsplit
+
+_LOCAL_DB_HOSTS = {"localhost", "127.0.0.1", "db"}
+
+
+def _requires_ssl(db_url: str) -> bool:
+    """Require TLS for any DB host that isn't the local/docker-compose db."""
+    return urlsplit(db_url).hostname not in _LOCAL_DB_HOSTS
 
 _log_level = settings.LOG_LEVEL.upper()
 if settings.REPI_ENV.lower() == "development":
@@ -36,7 +44,8 @@ logger = logging.getLogger("src.app")
 class Container:
     def __init__(self) -> None:
         self.db_url = settings.DATABASE_URL
-        self.engine = create_async_engine(self.db_url, echo=False)
+        connect_args = {"ssl": "require"} if _requires_ssl(self.db_url) else {}
+        self.engine = create_async_engine(self.db_url, echo=False, connect_args=connect_args)
         self.async_session_maker = sessionmaker(
             self.engine, class_=AsyncSession, expire_on_commit=False
         )
@@ -107,14 +116,15 @@ class Container:
         sql = schema_file.read_text()
 
         dsn = self.db_url.replace("postgresql+asyncpg://", "postgresql://")
-        conn = await asyncpg.connect(dsn)
+        ssl_kwargs = {"ssl": "require"} if _requires_ssl(dsn) else {}
+        conn = await asyncpg.connect(dsn, **ssl_kwargs)
         try:
             await conn.execute(sql)
         finally:
             await conn.close()
 
         if not self.pool:
-            self.pool = await asyncpg.create_pool(dsn)
+            self.pool = await asyncpg.create_pool(dsn, **ssl_kwargs)
 
         logger.info("Database initialized")
 

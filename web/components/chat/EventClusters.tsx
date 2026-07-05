@@ -5,22 +5,18 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Badge } from "@/components/ui/badge"
 import { ChevronDown, ChevronRight, Layers } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { formatTime } from "@/lib/datetime"
 
 import type { Cluster } from "@/lib/types"
 export type { Cluster }
 
 function formatRange(first: string | null, last: string | null): string {
-  if (!first && !last) return ""
-  if (first === last || !last) return formatTs(first)
-  if (!first) return formatTs(last)
-  return `${formatTs(first)}–${formatTs(last)}`
-}
-
-function formatTs(iso: string | null): string {
-  if (!iso) return ""
-  // Show HH:MM:SS for tight inline display. Full timestamp on hover via title.
-  const t = iso.includes("T") ? iso.split("T")[1].slice(0, 8) : iso
-  return t
+  const a = formatTime(first, true)
+  const b = formatTime(last, true)
+  if (!a && !b) return ""
+  if (!b || a === b) return a || b
+  if (!a) return b
+  return `${a}–${b}`
 }
 
 const CAP = 3

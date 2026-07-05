@@ -8,6 +8,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { EventClusters, type Cluster } from "@/components/chat/EventClusters"
 import { cn } from "@/lib/utils"
 import { levelTone, normalizeLevel } from "@/lib/log-levels"
+import { formatTime, formatDate, formatDateShort, dateKey } from "@/lib/datetime"
 import { Activity, Server } from "lucide-react"
 import { toast } from "sonner"
 
@@ -39,15 +40,6 @@ type Overview = {
   clusters: Cluster[]
   services: { name: string; chunk_count: number; last_seen: string | null }[]
   suggested_actions: SuggestedAction[]
-}
-
-function shortTs(iso: string): string {
-  if (!iso) return ""
-  return iso.includes("T") ? iso.split("T")[1].slice(0, 8) : iso
-}
-
-function shortDate(iso: string): string {
-  return iso?.split("T")[0] ?? ""
 }
 
 interface ProjectOverviewProps {
@@ -92,14 +84,14 @@ export function ProjectOverview({ projectId, projectName, window }: ProjectOverv
 
   const hasData = overview.events.length > 0 || overview.clusters.length > 0
   // Show the date alongside times when the window isn't "today".
-  const spansDays = shortDate(overview.time_from) !== shortDate(overview.time_to)
+  const spansDays = dateKey(overview.time_from) !== dateKey(overview.time_to)
   const moreEvents = overview.events.length - EVENT_CAP
 
   const renderEvent = (e: OverviewEvent, i: number) => (
     <div key={i} className="flex items-start gap-3">
-      <div className="font-mono text-[10px] text-muted-foreground pt-0.5 w-20 shrink-0 tabular-nums" title={e.ts}>
-        <div>{shortTs(e.ts)}</div>
-        {spansDays && <div className="text-muted-foreground/70">{shortDate(e.ts)}</div>}
+      <div className="font-mono text-[10px] text-muted-foreground pt-0.5 w-24 shrink-0 tabular-nums" title={e.ts}>
+        <div>{formatTime(e.ts, true)}</div>
+        {spansDays && <div className="text-muted-foreground/70">{formatDateShort(e.ts)}</div>}
       </div>
       <div className="min-w-0 flex-1 flex items-start gap-1.5 flex-wrap">
         <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0", levelTone(e.level))}>
@@ -123,7 +115,7 @@ export function ProjectOverview({ projectId, projectName, window }: ProjectOverv
         <Badge variant="outline" className="text-[10px]">last {overview.window}</Badge>
         {overview.anchored_to_latest && (
           <span className="text-xs text-muted-foreground">
-            showing latest data ({shortDate(overview.time_to)})
+            showing latest data ({formatDate(overview.time_to)})
           </span>
         )}
       </div>

@@ -75,6 +75,7 @@ export default function HomePage() {
   // null → show the picker (which auto-selects when only one project exists).
   const [project, setProject] = useState<{ id: string; name: string } | null>(null)
   const [deepResearch, setDeepResearch] = useState(false)
+  const [pendingQuery, setPendingQuery] = useState<string | null>(null)
   const [suggestions, setSuggestions] = useState<SuggestedAction[]>([])
   const [turns, setTurns] = useState<Turn[]>([])
   const [busy, setBusy] = useState(false)
@@ -265,6 +266,10 @@ export default function HomePage() {
 
   async function handleSend(query: string, dr: boolean) {
     setBusy(true)
+    // Drives an optimistic spinning row in the sidebar from the instant we send
+    // (before the server returns a conversation id), so there's always a visible
+    // "working…" indicator. Cleared when the request settles.
+    setPendingQuery(query)
     // Optimistic user turn render.
     setTurns((prev) => [
       ...prev,
@@ -296,6 +301,7 @@ export default function HomePage() {
         toast.error("Failed to start investigation: " + e.message)
       } finally {
         setBusy(false)
+        setPendingQuery(null)
       }
       return
     }
@@ -305,6 +311,8 @@ export default function HomePage() {
     // contextual across followups (lite — no DB lookup, no compaction).
     const history = buildChatHistory(turns)
     const previousChunkIds = lastChatChunkIds(turns)
+    // Hoisted so `finally` can clear the sidebar row loader for this conversation.
+    let lastConvId: string | null = null
     try {
       const resp = await fetch(`${API_BASE}/chat`, {
         method: "POST",
@@ -335,7 +343,7 @@ export default function HomePage() {
       const reader = resp.body.getReader()
       const decoder = new TextDecoder()
       let buf = ""
-      let lastConvId: string | null = null
+      let announced = false
       while (true) {
         const { value, done } = await reader.read()
         if (done) break
@@ -348,7 +356,20 @@ export default function HomePage() {
           if (!payload) continue
           try {
             const { type, data } = JSON.parse(payload)
-            if (data?.conversation_id) lastConvId = data.conversation_id
+            if (data?.conversation_id) {
+              const cid: string = data.conversation_id
+              lastConvId = cid
+              if (!announced) {
+                announced = true
+                // Pin the id and reveal the row in the sidebar the moment the
+                // server reports it (an early `meta` event) — robust against
+                // navigating away before the answer finishes streaming. The
+                // row also shows a loader until the stream settles.
+                setConversationId((prev) => prev ?? cid)
+                setActiveInvestigatingConvIds((prev) => new Set(prev).add(cid))
+                setSidebarRefresh((n) => n + 1)
+              }
+            }
             if (type === "delta") {
               setTurns((prev) => {
                 const idx = findPending(prev)
@@ -399,14 +420,23 @@ export default function HomePage() {
           }
         }
       }
-      if (lastConvId && !conversationId) {
-        setConversationId(lastConvId)
-      }
+      setConversationId((prev) => prev ?? lastConvId)
       setSidebarRefresh((n) => n + 1)
     } catch (e: any) {
       toast.error("Chat failed: " + e.message)
     } finally {
       setBusy(false)
+      setPendingQuery(null)
+      // Clear the sidebar row loader once the stream has settled (done/error).
+      const cid = lastConvId
+      if (cid) {
+        setActiveInvestigatingConvIds((prev) => {
+          if (!prev.has(cid)) return prev
+          const next = new Set(prev)
+          next.delete(cid)
+          return next
+        })
+      }
     }
   }
 
@@ -470,6 +500,7 @@ export default function HomePage() {
         onSelect={loadConversation}
         refreshKey={sidebarRefresh}
         activeInvestigatingIds={activeInvestigatingConvIds}
+        pendingLabel={pendingQuery}
       />
       <main className="flex-1 flex flex-col min-h-0">
         <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto">

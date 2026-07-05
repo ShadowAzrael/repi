@@ -6,14 +6,10 @@ import { Badge } from "@/components/ui/badge"
 import { ChevronDown, ChevronRight, Clock } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { levelTone, normalizeLevel } from "@/lib/log-levels"
+import { formatTime } from "@/lib/datetime"
 
 import type { TimelineEntry } from "@/lib/types"
 export type { TimelineEntry }
-
-function formatTs(iso: string): string {
-  if (!iso) return ""
-  return iso.includes("T") ? iso.split("T")[1].slice(0, 8) : iso
-}
 
 const CAP = 5
 const EASE = [0.4, 0, 0.2, 1] as const
@@ -46,10 +42,10 @@ export function Timeline({
   const renderEntry = (e: TimelineEntry, i: number) => (
     <div key={i} className="flex items-start gap-3">
       <div className="font-mono text-[11px] text-muted-foreground pt-0.5 w-20 shrink-0 tabular-nums">
-        <div title={e.first_ts}>{formatTs(e.first_ts)}</div>
+        <div title={e.first_ts}>{formatTime(e.first_ts, true)}</div>
         {e.last_ts !== e.first_ts && (
           <div className="text-muted-foreground/70" title={e.last_ts}>
-            →{formatTs(e.last_ts)}
+            →{formatTime(e.last_ts, true)}
           </div>
         )}
       </div>

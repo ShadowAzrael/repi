@@ -154,6 +154,11 @@ async def chat(request: Request, req: ChatRequest):
             session.add(user_msg)
             await session.commit()
 
+        # Announce the conversation id up front (the row is now committed) so the
+        # client can pin it and surface it in the sidebar immediately — even if
+        # the user navigates away before the answer streams in.
+        yield _sse("meta", {"conversation_id": str(conversation_id)})
+
         try:
             now = _dh.now()
             known_services = await container.get_known_services(project_id) or []

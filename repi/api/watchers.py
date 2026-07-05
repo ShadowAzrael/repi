@@ -5,6 +5,7 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException, Depends
 from sqlmodel import select
 
+from repi.api.guards import block_in_demo
 from repi.core.container import get_container
 from repi.models.schema import WatcherConfig, WatcherOffset
 from repi.api.schemas import (
@@ -18,7 +19,7 @@ logger = logging.getLogger("repi.api.watchers")
 
 router = APIRouter()
 
-@router.post("/watchers", response_model=WatcherConfigRead)
+@router.post("/watchers", response_model=WatcherConfigRead, dependencies=[Depends(block_in_demo)])
 async def create_watcher(config: WatcherConfigCreate):
     container = get_container()
     async with container.get_session() as session:
@@ -48,7 +49,7 @@ async def list_watchers():
         results = await session.exec(statement)
         return results.all()
 
-@router.patch("/watchers/{watcher_id}", response_model=WatcherConfigRead)
+@router.patch("/watchers/{watcher_id}", response_model=WatcherConfigRead, dependencies=[Depends(block_in_demo)])
 async def update_watcher(watcher_id: UUID, update: WatcherConfigUpdate):
     container = get_container()
     async with container.get_session() as session:
@@ -66,7 +67,7 @@ async def update_watcher(watcher_id: UUID, update: WatcherConfigUpdate):
         await session.refresh(db_config)
         return db_config
 
-@router.delete("/watchers/{watcher_id}")
+@router.delete("/watchers/{watcher_id}", dependencies=[Depends(block_in_demo)])
 async def delete_watcher(watcher_id: UUID):
     container = get_container()
     async with container.get_session() as session:

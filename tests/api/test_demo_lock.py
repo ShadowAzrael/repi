@@ -79,7 +79,8 @@ async def test_daily_budget_caps_in_demo(monkeypatch, reset_budget):
 @pytest.mark.parametrize("method,path", [
     ("POST", "/ingest"),
     ("POST", "/watchers"),
-    ("GET", "/watchers"),
+    ("PATCH", "/watchers/{watcher_id}"),
+    ("DELETE", "/watchers/{watcher_id}"),
     ("PUT", "/config"),
     ("POST", "/projects"),
 ])
@@ -108,6 +109,10 @@ def test_token_routes_share_daily_budget(path):
     # GET /config returns settings with secrets masked — read access is
     # intentionally open in demo mode; only PUT /config is locked.
     ("GET", "/config"),
+    # Watcher reads are showcase data too — only the write endpoints
+    # (create/update/delete) are locked.
+    ("GET", "/watchers"),
+    ("GET", "/watchers/{watcher_id}/status"),
 ])
 def test_showcase_reads_stay_open(method, path):
     g = _guards_on(path, method)

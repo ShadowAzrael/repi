@@ -52,14 +52,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Routers fully disabled under the read-only demo lock (writes + admin/
-# non-showcase reads). Showcase routers (investigate, chat, conversations,
-# projects reads, services, leaderboard — all read-only) stay mounted; their
-# per-route guards live inline.
+# Routers fully disabled under the read-only demo lock (writes only).
+# Reads (config, watchers, investigate, chat, conversations, projects,
+# services, leaderboard) stay mounted; their per-route write guards live
+# inline (see repi/api/config.py, repi/api/watchers.py).
 _demo_locked = [Depends(block_in_demo)]
 app.include_router(ingest_router, tags=["ingest"], dependencies=_demo_locked)
 app.include_router(investigate_router, tags=["investigate"])
-app.include_router(watchers_router, tags=["watchers"], dependencies=_demo_locked)
+app.include_router(watchers_router, tags=["watchers"])
 app.include_router(config_router, tags=["config"])
 app.include_router(chat_router, tags=["chat"])
 app.include_router(conversations_router, tags=["conversations"])

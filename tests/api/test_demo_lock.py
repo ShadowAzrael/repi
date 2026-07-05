@@ -80,7 +80,6 @@ async def test_daily_budget_caps_in_demo(monkeypatch, reset_budget):
     ("POST", "/ingest"),
     ("POST", "/watchers"),
     ("GET", "/watchers"),
-    ("GET", "/config"),
     ("PUT", "/config"),
     ("POST", "/projects"),
 ])
@@ -103,9 +102,12 @@ def test_token_routes_share_daily_budget(path):
     ("GET", "/projects"),
     ("GET", "/investigations"),
     # Leaderboard reads are read-only showcase data — the demo lock only
-    # guards writes/admin, so these stay open (unlike e.g. /config).
+    # guards writes/admin, so these stay open.
     ("GET", "/leaderboard/summary"),
     ("GET", "/leaderboard/retrieval"),
+    # GET /config returns settings with secrets masked — read access is
+    # intentionally open in demo mode; only PUT /config is locked.
+    ("GET", "/config"),
 ])
 def test_showcase_reads_stay_open(method, path):
     g = _guards_on(path, method)

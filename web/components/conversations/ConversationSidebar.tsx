@@ -20,9 +20,13 @@ interface ConversationSidebarProps {
   // spinning row so there's always a visible indicator — even before the
   // server has assigned (and the list has fetched) the conversation.
   pendingLabel?: string | null
+  // Mobile-only drawer state. Ignored on md+ where the sidebar is always
+  // visible inline. Undefined mobileOpen behaves as closed.
+  mobileOpen?: boolean
+  onMobileClose?: () => void
 }
 
-export function ConversationSidebar({ activeId, onSelect, refreshKey, activeInvestigatingIds, pendingLabel }: ConversationSidebarProps) {
+export function ConversationSidebar({ activeId, onSelect, refreshKey, activeInvestigatingIds, pendingLabel, mobileOpen, onMobileClose }: ConversationSidebarProps) {
   const [items, setItems] = useState<ConversationSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -40,13 +44,31 @@ export function ConversationSidebar({ activeId, onSelect, refreshKey, activeInve
   const activeListed = activeId != null && items.some((c) => c.id === activeId)
   const showPending = !!pendingLabel && !activeListed
 
+  function select(id: string | null) {
+    onSelect(id)
+    onMobileClose?.()
+  }
+
   return (
-    <aside className="w-full md:w-80 border-b md:border-r bg-muted/30 flex flex-col h-auto md:h-full max-h-48 md:max-h-none">
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/40 md:hidden"
+          onClick={onMobileClose}
+        />
+      )}
+      <aside
+        className={cn(
+          "bg-muted/30 flex-col w-72 fixed inset-y-0 left-0 z-50 transition-transform duration-200 ease-in-out",
+          "md:static md:z-auto md:flex md:w-80 md:h-full md:border-r md:translate-x-0",
+          mobileOpen ? "flex translate-x-0" : "hidden -translate-x-full",
+        )}
+      >
       <div className="p-4 border-b">
         <Button
           variant="outline"
           className="w-full justify-start h-10 px-4 py-2.5 text-sm font-medium"
-          onClick={() => onSelect(null)}
+          onClick={() => select(null)}
         >
           <Plus className="h-4 w-4 mr-2" />
           New conversation
@@ -76,7 +98,7 @@ export function ConversationSidebar({ activeId, onSelect, refreshKey, activeInve
         {items.map((c, i) => (
           <button
             key={c.id}
-            onClick={() => onSelect(c.id)}
+            onClick={() => select(c.id)}
             className={cn(
               "w-full text-left px-4 py-3 text-sm flex items-start gap-3 hover:bg-muted transition-colors",
               activeId === c.id && "bg-muted font-semibold",
@@ -103,6 +125,7 @@ export function ConversationSidebar({ activeId, onSelect, refreshKey, activeInve
           </button>
         ))}
       </div>
-    </aside>
+      </aside>
+    </>
   )
 }

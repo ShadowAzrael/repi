@@ -13,7 +13,8 @@ import { useSSE } from "@/lib/sse"
 import { ThinkingIndicator } from "@/components/chat/ThinkingIndicator"
 import { CompiledAnswer } from "@/components/chat/CompiledAnswer"
 import { Badge } from "@/components/ui/badge"
-import { Sparkles } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Sparkles, Menu } from "lucide-react"
 import { toast } from "sonner"
 import type { Step, Turn } from "@/lib/types"
 import { DemoTour } from "@/components/demo/DemoTour"
@@ -80,6 +81,7 @@ export default function HomePage() {
   const [turns, setTurns] = useState<Turn[]>([])
   const [busy, setBusy] = useState(false)
   const [sidebarRefresh, setSidebarRefresh] = useState(0)
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   // Conversation ids with a live investigation this session — drives the
   // sidebar's per-row loading spinner. Session-only (not persisted across
   // reload). Multiple investigations can run in parallel across different
@@ -96,21 +98,23 @@ export default function HomePage() {
   // the user scrolls up to read, so we don't yank them back down.
   const stickToBottom = useRef(true)
 
-  // Demo mode: auto-select (or create) the "Demo" project so the picker is
-  // skipped and the dashboard mounts immediately under the tour overlay.
+  // Demo mode: auto-select the pre-seeded "Demo" project (db/schema.sql) so
+  // the picker is skipped and the dashboard mounts immediately under the
+  // tour overlay. Never creates it here — POST /projects is blocked under
+  // DEMO_MODE, so a missing "Demo" project is a deploy/seed bug, not
+  // something the client can paper over by retrying.
   useEffect(() => {
     if (!demoMode || project) return
     let cancelled = false
     ;(async () => {
       try {
         const list: { id: string; name: string }[] = await api.projects.list()
-        let demo = list.find((p) => p.name === DEMO_PROJECT_NAME)
+        const demo = list.find((p) => p.name === DEMO_PROJECT_NAME)
         if (!demo) {
-          demo = await api.projects.create(DEMO_PROJECT_NAME)
+          if (!cancelled) toast.error("Demo project is missing — check the DB seed.")
+          return
         }
-        if (!cancelled && demo) {
-          setProject({ id: demo.id, name: demo.name })
-        }
+        if (!cancelled) setProject({ id: demo.id, name: demo.name })
       } catch (e: any) {
         if (!cancelled) toast.error("Demo: could not init project: " + e.message)
       }
@@ -465,8 +469,19 @@ export default function HomePage() {
           activeId={conversationId}
           onSelect={loadConversation}
           refreshKey={sidebarRefresh}
+          mobileOpen={mobileSidebarOpen}
+          onMobileClose={() => setMobileSidebarOpen(false)}
         />
         <main className="flex-1 flex flex-col min-h-0">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden m-2 self-start"
+            aria-label="Open conversations"
+            onClick={() => setMobileSidebarOpen(true)}
+          >
+            <Menu className="size-5" />
+          </Button>
           {demoMode ? null : (
             <ProjectPicker onSelect={(p) => setProject({ id: p.id, name: p.name })} />
           )}
@@ -505,8 +520,19 @@ export default function HomePage() {
         refreshKey={sidebarRefresh}
         activeInvestigatingIds={activeInvestigatingConvIds}
         pendingLabel={pendingQuery}
+        mobileOpen={mobileSidebarOpen}
+        onMobileClose={() => setMobileSidebarOpen(false)}
       />
       <main className="flex-1 flex flex-col min-h-0">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden m-2 self-start shrink-0"
+          aria-label="Open conversations"
+          onClick={() => setMobileSidebarOpen(true)}
+        >
+          <Menu className="size-5" />
+        </Button>
         <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto">
           <div ref={contentRef} className="py-6 space-y-4">
           {empty ? (
@@ -621,7 +647,7 @@ function InvestigateTurnView({ investigationId, alreadyHoisted, onComplete, onSe
       </div>
       <div className="max-w-[85%] flex-1 rounded-2xl border bg-card/50 p-4 space-y-3">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">Deep Research</span>
+          <span className="font-medium text-foreground">Investigate</span>
           <Badge variant="outline" className="ml-1 text-[10px]">
             {phase ?? (done ? "done" : "starting…")}
           </Badge>

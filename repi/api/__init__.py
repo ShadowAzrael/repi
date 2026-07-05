@@ -60,7 +60,7 @@ _demo_locked = [Depends(block_in_demo)]
 app.include_router(ingest_router, tags=["ingest"], dependencies=_demo_locked)
 app.include_router(investigate_router, tags=["investigate"])
 app.include_router(watchers_router, tags=["watchers"], dependencies=_demo_locked)
-app.include_router(config_router, tags=["config"], dependencies=_demo_locked)
+app.include_router(config_router, tags=["config"])
 app.include_router(chat_router, tags=["chat"])
 app.include_router(conversations_router, tags=["conversations"])
 app.include_router(projects_router, tags=["projects"])

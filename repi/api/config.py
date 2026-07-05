@@ -1,7 +1,8 @@
 import json
 import logging
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from repi.api.guards import block_in_demo
 from repi.core.config import settings, CONFIG_PATH, CONFIG_DIR
 from repi.core.container import get_container
 
@@ -26,7 +27,7 @@ async def get_config():
     """Return the current configuration with secrets masked."""
     return _mask_secrets(settings.model_dump())
 
-@router.put("/config")
+@router.put("/config", dependencies=[Depends(block_in_demo)])
 async def update_config(new_config: dict):
     """Merge `new_config` on top of the existing config.json and reload.
 

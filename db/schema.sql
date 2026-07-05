@@ -266,3 +266,9 @@ BEGIN
         UPDATE investigations  SET project_id = default_id WHERE project_id IS NULL;
     END IF;
 END $$;
+
+-- Demo project: pre-seeded so the demo tour never has to call POST /projects
+-- at runtime, which is blocked under DEMO_MODE (see repi/api/guards.py).
+-- Without this, a fresh DB + DEMO_MODE=true bricks the tour permanently on
+-- the investigation step (client's list-then-create fallback 403s on create).
+INSERT INTO projects (name) VALUES ('Demo') ON CONFLICT (name) DO NOTHING;

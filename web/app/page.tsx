@@ -477,7 +477,7 @@ export default function DocsPage() {
                     </Button>
                   </a>
                   <a
-                    href="https://vrun.vercel.app"
+                    href="https://vrun.in"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:scale-110 transition-transform"
@@ -492,7 +492,7 @@ export default function DocsPage() {
             <div className="pt-12 border-t border-foreground/[0.03] flex flex-col sm:flex-row justify-between items-center gap-6">
               <p className="text-sm text-muted-foreground font-medium">
                 © 2026 repi. Built by{" "}
-                <a href="https://vrun.vercel.app" className="text-foreground hover:underline underline-offset-4 font-bold">
+                <a href="https://vrun.in" className="text-foreground hover:underline underline-offset-4 font-bold">
                   Varun Singh
                 </a>
               </p>

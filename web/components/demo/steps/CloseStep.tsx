@@ -50,7 +50,7 @@ interface CloseStepProps {
 
 const SOCIALS: { href: string; label: string; icon: ComponentType<{ className?: string }> }[] = [
   { href: "https://github.com/VarunGitGood", label: "GitHub", icon: Github },
-  { href: "https://vrun.vercel.app/", label: "Blog", icon: Globe },
+  { href: "https://vrun.in", label: "Blog", icon: Globe },
   { href: "https://www.linkedin.com/in/varun-singh-018242224/", label: "LinkedIn", icon: Linkedin },
   { href: "https://x.com/home", label: "Twitter", icon: XTwitter },
   { href: "https://dev.to/varun7singh", label: "Dev.to", icon: DevTo },
